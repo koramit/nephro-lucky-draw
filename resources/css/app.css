@@ -155,8 +155,8 @@
     pointer-events: none;
     --decoration-width: clamp(5rem, 14vw, 14rem);
     background:
-        url('/snowman.svg') left 1vw bottom 1rem / var(--decoration-width) auto no-repeat,
-        url('/christmas-tree.svg') right 1vw bottom 1rem / var(--decoration-width) auto no-repeat;
+        url('../../public/snowman.svg') left 1vw bottom 1rem / var(--decoration-width) auto no-repeat,
+        url('../../public/christmas-tree.svg') right 1vw bottom 1rem / var(--decoration-width) auto no-repeat;
     opacity: 0.42;
 }
 

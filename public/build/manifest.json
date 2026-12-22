@@ -23,8 +23,8 @@
       "_wayfinder-D_aCGd7Y.js"
     ]
   },
-  "_dialog-kApqhWTD.js": {
-    "file": "assets/dialog-kApqhWTD.js",
+  "_dialog-DbQMmOTW.js": {
+    "file": "assets/dialog-DbQMmOTW.js",
     "name": "dialog",
     "imports": [
       "_wayfinder-D_aCGd7Y.js",
@@ -46,8 +46,8 @@
       "_wayfinder-D_aCGd7Y.js"
     ]
   },
-  "_draw-board-B5NXp5mX.js": {
-    "file": "assets/draw-board-B5NXp5mX.js",
+  "_draw-board-JCBYth6B.js": {
+    "file": "assets/draw-board-JCBYth6B.js",
     "name": "draw-board",
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
@@ -59,7 +59,7 @@
       "_list-checks-CGDQycUV.js",
       "_snowfall-DLZl0TyE.js",
       "_button-C1P_8Jrf.js",
-      "_dialog-kApqhWTD.js"
+      "_dialog-DbQMmOTW.js"
     ]
   },
   "_draw-brand-l5zcc4JU.js": {
@@ -89,8 +89,8 @@
       "_createLucideIcon-Bb8E7GVY.js"
     ]
   },
-  "_label-Dr7KPTig.js": {
-    "file": "assets/label-Dr7KPTig.js",
+  "_label-CAEYmGHo.js": {
+    "file": "assets/label-CAEYmGHo.js",
     "name": "label",
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
@@ -185,7 +185,7 @@
     "src": "public/snowman.svg"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BsGJwPr9.css",
+    "file": "assets/app-hi7y6Hlq.css",
     "name": "app",
     "names": [
       "app.css"
@@ -198,7 +198,7 @@
     ]
   },
   "resources/js/app.tsx": {
-    "file": "assets/app-GjxHGgue.js",
+    "file": "assets/app-w4lNOThr.js",
     "name": "app",
     "src": "resources/js/app.tsx",
     "isEntry": true,
@@ -224,7 +224,7 @@
     ]
   },
   "resources/js/pages/activities.tsx": {
-    "file": "assets/activities-Bo30xZSx.js",
+    "file": "assets/activities-_ViMttBM.js",
     "name": "activities",
     "src": "resources/js/pages/activities.tsx",
     "isDynamicEntry": true,
@@ -241,7 +241,7 @@
     ]
   },
   "resources/js/pages/activity-form.tsx": {
-    "file": "assets/activity-form-Dk2JBKjy.js",
+    "file": "assets/activity-form-DQX-_s0p.js",
     "name": "activity-form",
     "src": "resources/js/pages/activity-form.tsx",
     "isDynamicEntry": true,
@@ -250,7 +250,7 @@
       "_wayfinder-D_aCGd7Y.js",
       "_createLucideIcon-Bb8E7GVY.js",
       "_button-C1P_8Jrf.js",
-      "_dialog-kApqhWTD.js",
+      "_dialog-DbQMmOTW.js",
       "resources/js/app.tsx",
       "_remove-activity-button-DqJsOBLD.js",
       "_input-error-CZMj0lnb.js",
@@ -264,7 +264,7 @@
     ]
   },
   "resources/js/pages/activity.tsx": {
-    "file": "assets/activity-BowqEOwv.js",
+    "file": "assets/activity-Dou1UyG_.js",
     "name": "activity",
     "src": "resources/js/pages/activity.tsx",
     "isDynamicEntry": true,
@@ -274,13 +274,13 @@
       "_pencil-BZYB1M_S.js",
       "_remove-activity-button-DqJsOBLD.js",
       "resources/js/app.tsx",
-      "_draw-board-B5NXp5mX.js",
+      "_draw-board-JCBYth6B.js",
       "_snowfall-DLZl0TyE.js",
       "_activities-BX7s_1GC.js"
     ]
   },
   "resources/js/pages/auth/confirm-password.tsx": {
-    "file": "assets/confirm-password-CpR6363-.js",
+    "file": "assets/confirm-password-BpHVpM07.js",
     "name": "confirm-password",
     "src": "resources/js/pages/auth/confirm-password.tsx",
     "isDynamicEntry": true,
@@ -288,13 +288,13 @@
       "_wayfinder-D_aCGd7Y.js",
       "_createLucideIcon-Bb8E7GVY.js",
       "_input-error-CZMj0lnb.js",
-      "_label-Dr7KPTig.js",
+      "_label-CAEYmGHo.js",
       "_button-C1P_8Jrf.js",
       "_spinner-C7OHDoXX.js"
     ]
   },
   "resources/js/pages/auth/login.tsx": {
-    "file": "assets/login-DzqNlC0C.js",
+    "file": "assets/login-FrHHRbAT.js",
     "name": "login",
     "src": "resources/js/pages/auth/login.tsx",
     "isDynamicEntry": true,
@@ -306,13 +306,13 @@
       "_snowfall-DLZl0TyE.js",
       "_draw-art-Cd3zSTgN.js",
       "_input-error-CZMj0lnb.js",
-      "_label-Dr7KPTig.js",
+      "_label-CAEYmGHo.js",
       "_button-C1P_8Jrf.js",
       "_spinner-C7OHDoXX.js"
     ]
   },
   "resources/js/pages/dashboard.tsx": {
-    "file": "assets/dashboard-CA5dUGwS.js",
+    "file": "assets/dashboard-lPCNrzhD.js",
     "name": "dashboard",
     "src": "resources/js/pages/dashboard.tsx",
     "isDynamicEntry": true,
@@ -323,7 +323,7 @@
     ]
   },
   "resources/js/pages/forbidden.tsx": {
-    "file": "assets/forbidden-6GzIb2Bn.js",
+    "file": "assets/forbidden-DmydRPX5.js",
     "name": "forbidden",
     "src": "resources/js/pages/forbidden.tsx",
     "isDynamicEntry": true,
@@ -334,7 +334,7 @@
     ]
   },
   "resources/js/pages/settings/appearance.tsx": {
-    "file": "assets/appearance-Dh89uZ0d.js",
+    "file": "assets/appearance-CSe6Ov3W.js",
     "name": "appearance",
     "src": "resources/js/pages/settings/appearance.tsx",
     "isDynamicEntry": true,
@@ -345,7 +345,7 @@
     ]
   },
   "resources/js/pages/settings/profile.tsx": {
-    "file": "assets/profile-3_YK3j3S.js",
+    "file": "assets/profile-61e_-cOP.js",
     "name": "profile",
     "src": "resources/js/pages/settings/profile.tsx",
     "isDynamicEntry": true,
@@ -357,13 +357,13 @@
       "_trash-2-BbT7h3ZR.js",
       "resources/js/app.tsx",
       "_input-error-CZMj0lnb.js",
-      "_label-Dr7KPTig.js",
+      "_label-CAEYmGHo.js",
       "_button-C1P_8Jrf.js",
-      "_dialog-kApqhWTD.js"
+      "_dialog-DbQMmOTW.js"
     ]
   },
   "resources/js/pages/settings/security.tsx": {
-    "file": "assets/security-DrxC5BU9.js",
+    "file": "assets/security-CTcRT4w8.js",
     "name": "security",
     "src": "resources/js/pages/settings/security.tsx",
     "isDynamicEntry": true,
@@ -374,19 +374,19 @@
       "_spinner-C7OHDoXX.js",
       "resources/js/app.tsx",
       "_input-error-CZMj0lnb.js",
-      "_label-Dr7KPTig.js",
+      "_label-CAEYmGHo.js",
       "_button-C1P_8Jrf.js"
     ]
   },
   "resources/js/pages/welcome.tsx": {
-    "file": "assets/welcome-DLBoecWj.js",
+    "file": "assets/welcome-DLOHYy4F.js",
     "name": "welcome",
     "src": "resources/js/pages/welcome.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
       "_wayfinder-D_aCGd7Y.js",
-      "_draw-board-B5NXp5mX.js",
+      "_draw-board-JCBYth6B.js",
       "_snowfall-DLZl0TyE.js",
       "_draw-DMzd0GAS.js"
     ]

@@ -4,11 +4,11 @@ import { home } from '@/routes';
 import {
     ArrowLeft,
     ArrowRight,
+    Cookie,
     FileSpreadsheet,
     ListChecks,
     X,
     Gift,
-    Snowflake,
     Ticket,
     Trophy,
     Volume2,
@@ -41,6 +41,10 @@ const drawTime = new Intl.DateTimeFormat('th-TH', {
     dateStyle: 'medium',
     timeStyle: 'medium',
 });
+
+function demoLogin(code: string) {
+    return `demo.${code}`;
+}
 
 export default function DrawBoard({
     activity,
@@ -118,7 +122,7 @@ export default function DrawBoard({
         }
     }
     function participantLabel(result: DrawResult) {
-        return live ? (result.login ?? '—') : `รหัส ${result.code}`;
+        return live ? (result.login ?? '—') : demoLogin(result.code);
     }
 
     function displayResult(result: DrawResult) {
@@ -192,14 +196,16 @@ export default function DrawBoard({
                 ) : (
                     <div className="w-full sm:max-w-sm">
                         <label className="font-semibold" htmlFor="participant">
-                            {activity.demo ? 'รหัสพนักงานตัวอย่าง' : 'ชื่อผู้จับฉลาก'}
+                            ชื่อผู้จับฉลาก
                         </label>
                         <Input
                             id="participant"
                             autoComplete="off"
                             className="my-2 h-11"
                             readOnly
-                            value={activity.demo ? code : live?.participantName}
+                            value={
+                                live ? live.participantName : demoLogin(code)
+                            }
                         />
                         <p
                             aria-live="polite"
@@ -237,8 +243,8 @@ export default function DrawBoard({
                             className={
                                 'flex min-h-36 flex-col items-center justify-center gap-2 rounded-xl border p-2 text-center wrap-anywhere ' +
                                 (result.prizeId === null
-                                    ? 'bg-stone-100 text-stone-700'
-                                    : 'border-amber-400 bg-amber-50 text-amber-900')
+                                    ? 'border-gray-200 bg-gray-100 text-gray-800'
+                                    : 'border-amber-300 bg-amber-100 text-amber-950')
                             }
                         >
                             <span className="text-xs">ใบที่ {card}</span>
@@ -264,7 +270,7 @@ export default function DrawBoard({
                                 {live?.pendingCard === card ? (
                                     <Spinner className="size-10" />
                                 ) : (
-                                    <Snowflake
+                                    <Cookie
                                         className="size-10"
                                         strokeWidth={1.5}
                                     />
@@ -279,38 +285,43 @@ export default function DrawBoard({
                     );
                 })}
             </div>
-            <div className="mt-10 mb-4 flex items-center justify-between gap-2">
-                <h2 className="font-bold sm:text-xl">
-                    ประวัติการจับฉลาก ({results.length})
-                </h2>
-                {live?.exportUrl && (
-                    <Button asChild size="sm" variant="secondary">
-                        <a href={live.exportUrl} download>
-                            <FileSpreadsheet aria-hidden="true" />
-                            Export Excel
-                        </a>
-                    </Button>
-                )}
-            </div>
-            {!results.length && <p>ยังไม่มีผู้เปิดฉลาก</p>}
-            <ol className="divide-y rounded-xl bg-[#fffdf8] px-4 text-emerald-950 dark:bg-[#092f28] dark:text-emerald-50">
-                {results.map((result) => (
-                    <li
-                        key={result.card}
-                        className="grid grid-cols-[auto_1fr_1fr] items-center gap-x-4 gap-y-1 py-4 wrap-anywhere sm:grid-cols-[auto_1fr_2fr_auto]"
-                    >
-                        <span>ใบที่ {result.card}</span>
-                        <span>{participantLabel(result)}</span>
-                        <strong>{result.label}</strong>
-                        <time
-                            dateTime={new Date(result.drawnAt).toISOString()}
-                            className="col-span-full text-xs text-emerald-800 tabular-nums sm:col-span-1 sm:text-sm dark:text-emerald-200"
-                        >
-                            {drawTime.format(result.drawnAt)} น.
-                        </time>
-                    </li>
-                ))}
-            </ol>
+            {results.length > 0 && (
+                <section>
+                    <div className="mt-10 mb-4 flex items-center justify-between gap-2">
+                        <h2 className="font-bold sm:text-xl">
+                            ประวัติการจับฉลาก ({results.length})
+                        </h2>
+                        {live?.exportUrl && (
+                            <Button asChild size="sm" variant="secondary">
+                                <a href={live.exportUrl} download>
+                                    <FileSpreadsheet aria-hidden="true" />
+                                    Export Excel
+                                </a>
+                            </Button>
+                        )}
+                    </div>
+                    <ol className="divide-y rounded-xl bg-[#fffdf8] px-4 text-emerald-950 dark:bg-[#092f28] dark:text-emerald-50">
+                        {results.map((result) => (
+                            <li
+                                key={result.card}
+                                className="grid grid-cols-[auto_1fr_1fr] items-center gap-x-4 gap-y-1 py-4 wrap-anywhere sm:grid-cols-[auto_1fr_2fr_auto]"
+                            >
+                                <span>ใบที่ {result.card}</span>
+                                <span>{participantLabel(result)}</span>
+                                <strong>{result.label}</strong>
+                                <time
+                                    dateTime={new Date(
+                                        result.drawnAt,
+                                    ).toISOString()}
+                                    className="col-span-full text-xs text-emerald-800 tabular-nums sm:col-span-1 sm:text-sm dark:text-emerald-200"
+                                >
+                                    {drawTime.format(result.drawnAt)} น.
+                                </time>
+                            </li>
+                        ))}
+                    </ol>
+                </section>
+            )}
             <Dialog
                 open={!!revealed}
                 onOpenChange={(open) => {
@@ -332,17 +343,13 @@ export default function DrawBoard({
                                 <Trophy className="mx-auto size-14 text-amber-500 motion-safe:animate-in motion-safe:duration-500 motion-safe:zoom-in-50" />
                             </>
                         ) : (
-                            <Ticket className="mx-auto size-14 text-stone-400" />
+                            <Cookie className="mx-auto size-14 text-stone-400 motion-safe:animate-[spin_4s_linear_infinite]" />
                         )}
-                        <DialogTitle>
-                            {revealed.prizeId !== null
-                                ? 'ยินดีด้วย คุณได้รับรางวัล'
-                                : 'ไม่ได้รับรางวัล'}
-                        </DialogTitle>
+                        <DialogTitle>{revealed.label}</DialogTitle>
                         <DialogDescription>
-                            รหัส {revealed.code} · ฉลากใบที่ {revealed.card}
+                            {participantLabel(revealed)} · ฉลากใบที่{' '}
+                            {revealed.card}
                         </DialogDescription>
-                        <p className="text-2xl font-bold">{revealed.label}</p>
                         <DialogClose asChild>
                             <Button className="bg-[#c81835] text-white hover:bg-[#aa102b]">
                                 {!left ? (

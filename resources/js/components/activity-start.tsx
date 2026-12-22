@@ -25,19 +25,26 @@ type FieldProps<T> = {
     onChange: (value: T) => void;
 };
 
-export function StartDate({
+export function ActivityDate({
+    minimum,
+    id,
+    label,
     className,
     disabled,
     value,
     onChange,
-}: FieldProps<Date | undefined>) {
+}: FieldProps<Date | undefined> & {
+    minimum: Date;
+    id: string;
+    label: string;
+}) {
     const [open, setOpen] = useState(false);
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
                 <Button
-                    id="start-date"
+                    id={id}
                     type="button"
                     variant="outline"
                     disabled={disabled}
@@ -55,14 +62,16 @@ export function StartDate({
                 className="w-fit gap-1 p-1"
             >
                 <DialogTitle className="px-3 pt-3 text-base">
-                    วันที่เริ่มกิจกรรม
+                    {label}
                 </DialogTitle>
                 <Calendar
                     mode="single"
                     required
                     autoFocus
                     locale={th}
-                    defaultMonth={value}
+                    defaultMonth={value && value > minimum ? value : minimum}
+                    disabled={{ before: minimum }}
+                    startMonth={minimum}
                     selected={value}
                     formatters={{
                         formatCaption: (month) => thaiMonth.format(month),
@@ -85,12 +94,13 @@ export function StartDate({
 }
 
 export function TimeSelect({
+    minimum,
     unit,
     className,
     disabled,
     value,
     onChange,
-}: FieldProps<string> & { unit: 'ชั่วโมง' | 'นาที' }) {
+}: FieldProps<string> & { minimum: number; unit: 'ชั่วโมง' | 'นาที' }) {
     const count = unit === 'ชั่วโมง' ? 24 : 60;
 
     return (
@@ -108,7 +118,11 @@ export function TimeSelect({
                 {Array.from({ length: count }, (_, index) => {
                     const option = String(index).padStart(2, '0');
                     return (
-                        <SelectItem key={option} value={option}>
+                        <SelectItem
+                            disabled={index < minimum}
+                            key={option}
+                            value={option}
+                        >
                             {option}
                         </SelectItem>
                     );

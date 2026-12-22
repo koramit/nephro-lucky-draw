@@ -17,6 +17,7 @@ type Item = {
     sqid: string;
     name: string | null;
     starts_at: number | null;
+    ends_at: number | null;
     cancelled: boolean;
     canEdit: boolean;
 };
@@ -31,7 +32,7 @@ export default function Activities({
     return (
         <main
             lang="th"
-            className="min-h-screen winter-background px-5 py-8 text-white"
+            className="winter-background min-h-screen px-5 py-8 text-white"
         >
             <Head title="กิจกรรม" />
             <div className="mx-auto max-w-4xl">
@@ -67,9 +68,16 @@ export default function Activities({
                             <div className="min-w-0 flex-1 wrap-anywhere">
                                 <strong>{a.name ?? 'กิจกรรมไม่มีชื่อ'}</strong>
                                 <p>
-                                    {a.starts_at === null ? 'ฉบับร่าง' : new Date(a.starts_at).toLocaleString(
-                                        'th-TH',
-                                    )}
+                                    {a.starts_at === null
+                                        ? 'ฉบับร่าง'
+                                        : new Date(a.starts_at).toLocaleString(
+                                              'th-TH',
+                                          )}
+                                    {a.ends_at !== null &&
+                                        ' ถึง ' +
+                                            new Date(a.ends_at).toLocaleString(
+                                                'th-TH',
+                                            )}
                                     {a.cancelled && ' · ยกเลิกแล้ว'}
                                 </p>
                             </div>
@@ -80,7 +88,9 @@ export default function Activities({
                                         href={show(a.sqid)}
                                         className="rounded-lg bg-emerald-800 px-4 py-2 font-semibold text-white hover:bg-emerald-900"
                                     >
-                                        {a.cancelled ? 'ดูผลกิจกรรม' : 'เข้าร่วมกิจกรรม'}
+                                        {a.cancelled
+                                            ? 'ดูผลกิจกรรม'
+                                            : 'เข้าร่วมกิจกรรม'}
                                     </ActionLink>
                                 )}
                                 {a.canEdit && (

@@ -24,6 +24,7 @@ export type Activity = {
     demo?: boolean;
     name: string;
     startsAt: number;
+    endsAt: number | null;
     codes: string[];
     prizes: { id: number; name: string; quantity: string }[];
     miss: string;
@@ -36,13 +37,22 @@ export function participantCode(activity: Activity, employeeId: string) {
         : employeeId;
 }
 
+export function drawTimeError(activity: Activity, now: number) {
+    if (now < activity.startsAt) {
+        return 'ยังไม่ถึงเวลาเริ่มกิจกรรม';
+    }
+    if (activity.endsAt !== null && now >= activity.endsAt) {
+        return 'กิจกรรมสิ้นสุดแล้ว';
+    }
+    return null;
+}
+
 export function drawError(activity: Activity, code: string, now: number) {
     if (ticketCount(activity.prizes) > activity.codes.length) {
         return 'ไม่สามารถดำเนินการต่อได้ จำนวนฉลากรางวัลมากกว่าจำนวนผู้มีสิทธิ์';
     }
-    if (now < activity.startsAt) {
-        return 'ยังไม่ถึงเวลาเริ่มกิจกรรม';
-    }
+    const timingError = drawTimeError(activity, now);
+    if (timingError) return timingError;
     if (!activity.codes.includes(code)) {
         return 'รหัสพนักงานนี้ไม่มีสิทธิ์เข้าร่วมกิจกรรม';
     }
@@ -111,6 +121,7 @@ export function demoActivity(startsAt: number): Activity {
         demo: true,
         name: 'จับฉลากของขวัญคริสต์มาส',
         startsAt,
+        endsAt: null,
         codes: Array.from({ length: 16 }, (_, index) =>
             String(index + 1).padStart(3, '0'),
         ),

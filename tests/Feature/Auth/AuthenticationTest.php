@@ -39,7 +39,7 @@ test('employees sign in with portal credentials and the employee code, name and 
     $employee = User::sole();
     $this->assertAuthenticatedAs($employee);
     expect($employee->employee_id)->toBe('001')
-        ->and($employee->login)->toBe('Staff.test')
+        ->and($employee->login)->toBe('staff.test')
         ->and($employee->name)->toBe('ชื่อ ทดสอบ')
         ->and($employee->password)->toBeNull()
         ->and($employee->email)->toBeNull();

@@ -22,7 +22,7 @@ class HomeController extends Controller
             return Inertia::render('welcome', ['demo' => true]);
         }
         $user = $request->user();
-        $activities = Activity::visibleTo($user)->latest('id')->get(['id', 'name', 'starts_at', 'cancelled', 'creator_id']);
+        $activities = Activity::visibleTo($user)->latest('id')->get(['id', 'name', 'starts_at', 'ends_at', 'cancelled', 'creator_id']);
         if (! $user->isActivityAdmin() && $activities->isEmpty()) {
             auth()->logout();
             $request->session()->invalidate();
@@ -32,7 +32,7 @@ class HomeController extends Controller
 
         return Inertia::render('activities', [
             'activities' => $activities->map(fn (Activity $activity): array => [
-                ...$activity->only(['sqid', 'name', 'starts_at', 'cancelled']),
+                ...$activity->only(['sqid', 'name', 'starts_at', 'ends_at', 'cancelled']),
                 'canEdit' => $user->can('manage', $activity),
             ]),
             'canCreate' => $user->isActivityAdmin(),

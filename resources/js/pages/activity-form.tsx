@@ -1,5 +1,12 @@
-import { StartDate, TimeSelect } from '@/components/activity-start';
-import { startFields, startTimestamp, thaiDate } from '@/lib/activity-start';
+import { ActivityDate, TimeSelect } from '@/components/activity-start';
+import {
+    nextMinute,
+    restrictTime,
+    timeLimits,
+    startFields,
+    startTimestamp,
+    thaiDate,
+} from '@/lib/activity-start';
 import RemoveActivityButton from '@/components/remove-activity-button';
 import { prepareToastSound } from '@/lib/toast-sound';
 import InputError from '@/components/input-error';
@@ -19,7 +26,7 @@ import {
     Users,
     type LucideIcon,
 } from 'lucide-react';
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import DrawArt from '@/components/draw-art';
 import { Button } from '@/components/ui/button';
@@ -60,7 +67,8 @@ function Section({
 function emptyDraw() {
     return {
         name: '',
-        ...startFields(null),
+        start: startFields(null),
+        end: startFields(null),
         codes: '',
         prizes: [{ id: 0, name: '', quantity: '1' }],
         miss: 'เสียใจด้วย โอกาสหน้าลองใหม่',
@@ -73,6 +81,7 @@ type Editable = { sqid: string } & (
     | { starts_at: null }
     | (Pick<Activity, 'name' | 'miss' | 'prizes' | 'codes'> & {
           starts_at: number;
+          ends_at: number | null;
       })
 );
 export default function ActivityForm({
@@ -104,11 +113,38 @@ export default function ActivityForm({
         return {
             ...activity,
             codes: activity.codes.join('\n'),
-            ...startFields(activity.starts_at),
+            start: startFields(activity.starts_at),
+            end: startFields(activity.ends_at),
         };
     });
-    const time = draw.hour && draw.minute ? draw.hour + ':' + draw.minute : '';
-    const day = draw.date ? thaiDate.format(draw.date) : 'ยังไม่ระบุวัน';
+    const [now, setNow] = useState(Date.now);
+    useEffect(() => {
+        if (locked) return;
+        const timer = window.setTimeout(
+            () => setNow(Date.now()),
+            nextMinute(now).getTime() - Date.now(),
+        );
+        return () => window.clearTimeout(timer);
+    }, [locked, now]);
+
+    const startsAt = startTimestamp(draw.start);
+    const expired = !locked && startsAt !== null && startsAt <= now;
+    const schedule = [
+        {
+            key: 'start',
+            label: 'เริ่ม',
+            minimum: nextMinute(now),
+            error: expired
+                ? 'วันและเวลาเริ่มกิจกรรมต้องอยู่ในอนาคต'
+                : errors.starts_at,
+        },
+        {
+            key: 'end',
+            label: 'สิ้นสุด',
+            minimum: nextMinute(startsAt ?? now),
+            error: errors.ends_at,
+        },
+    ] as const;
     const nextId = useRef(Math.max(...draw.prizes.map((p) => p.id)) + 1);
     const [addedPrizeId, setAddedPrizeId] = useState<number | null>(null);
     const [submittedPrizeIds, setSubmittedPrizeIds] = useState<number[]>([]);
@@ -131,7 +167,10 @@ export default function ActivityForm({
     }
 
     return (
-        <div lang="th" className="min-h-screen winter-background p-4 text-white">
+        <div
+            lang="th"
+            className="winter-background min-h-screen p-4 text-white"
+        >
             <Head title={title} />
             <ActionLink icon={ArrowLeft} href={home()}>
                 กิจกรรมทั้งหมด
@@ -144,14 +183,14 @@ export default function ActivityForm({
             <main className="mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-10">
                 <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
                 <p className="mt-2 text-base text-emerald-50/85">
-                    กำหนดเวลาเริ่มกิจกรรม ผู้มีสิทธิ์เข้าร่วม และรายการรางวัล
+                    กำหนดช่วงเวลากิจกรรม ผู้มีสิทธิ์เข้าร่วม และรายการรางวัล
                 </p>
                 <form
                     noValidate
                     className="mt-7 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_350px] lg:gap-x-8"
                     onSubmit={(event) => {
                         event.preventDefault();
-                        if (removing || busy) return;
+                        if (removing || busy || expired) return;
                         const payload = locked
                             ? { name: draw.name, miss: draw.miss }
                             : {
@@ -159,7 +198,8 @@ export default function ActivityForm({
                                   miss: draw.miss,
                                   prizes: draw.prizes,
                                   codes,
-                                  starts_at: startTimestamp(draw),
+                                  starts_at: startsAt,
+                                  ends_at: startTimestamp(draw.end),
                               };
                         prepareToastSound();
                         setBusy(true);
@@ -194,62 +234,99 @@ export default function ActivityForm({
                                     message={errors.name}
                                 />
                             </label>
-                            <fieldset
-                                disabled={locked}
-                                className="mt-5 grid gap-4 sm:grid-cols-2"
-                            >
-                                <div className="min-w-0">
-                                    <label htmlFor="start-date">
-                                        วันที่เริ่มกิจกรรม
-                                    </label>
-                                    <StartDate
-                                        className={field}
-                                        disabled={locked}
-                                        value={draw.date}
-                                        onChange={(date) =>
-                                            setDraw({ ...draw, date })
-                                        }
-                                    />
-                                    <InputError
-                                        role="alert"
-                                        message={
-                                            !draw.date || time
-                                                ? errors.starts_at
-                                                : undefined
-                                        }
-                                    />
-                                </div>
-                                <fieldset className="min-w-0">
-                                    <legend>เวลาเริ่มกิจกรรม</legend>
-                                    <div className="mt-2 flex items-center gap-2">
-                                        <TimeSelect
-                                            unit="ชั่วโมง"
-                                            className={field}
-                                            disabled={locked}
-                                            value={draw.hour}
-                                            onChange={(hour) =>
-                                                setDraw({ ...draw, hour })
-                                            }
+                            {schedule.map(({ key, label, minimum, error }) => {
+                                const fields = draw[key];
+                                const limits = timeLimits(fields, minimum);
+                                const disabled =
+                                    locked ||
+                                    (key === 'end' &&
+                                        (startsAt === null || expired));
+                                function change(
+                                    values: Partial<typeof fields>,
+                                ) {
+                                    const updated = restrictTime(
+                                        { ...fields, ...values },
+                                        minimum,
+                                    );
+                                    if (key === 'end') {
+                                        setDraw({ ...draw, end: updated });
+                                        return;
+                                    }
+                                    const start = startTimestamp(updated);
+                                    setDraw({
+                                        ...draw,
+                                        start: updated,
+                                        end:
+                                            start === null
+                                                ? draw.end
+                                                : restrictTime(
+                                                      draw.end,
+                                                      nextMinute(start),
+                                                  ),
+                                    });
+                                }
+                                return (
+                                    <fieldset
+                                        key={key}
+                                        disabled={disabled}
+                                        className="mt-5 grid gap-4 sm:grid-cols-2"
+                                    >
+                                        <div className="min-w-0">
+                                            <label htmlFor={key + '-date'}>
+                                                วันที่{label}กิจกรรม
+                                            </label>
+                                            <ActivityDate
+                                                minimum={minimum}
+                                                id={key + '-date'}
+                                                label={'วันที่' + label + 'กิจกรรม'}
+                                                className={field}
+                                                disabled={disabled}
+                                                value={fields.date}
+                                                onChange={(date) =>
+                                                    change({ date })
+                                                }
+                                            />
+                                        </div>
+                                        <fieldset className="min-w-0">
+                                            <legend>เวลา{label}กิจกรรม</legend>
+                                            <div className="mt-2 flex items-center gap-2">
+                                                <TimeSelect
+                                                    unit="ชั่วโมง"
+                                                    className={field}
+                                                    minimum={limits.hour}
+                                                    disabled={
+                                                        disabled || !fields.date
+                                                    }
+                                                    value={fields.hour}
+                                                    onChange={(hour) =>
+                                                        change({ hour })
+                                                    }
+                                                />
+                                                <span aria-hidden="true">
+                                                    :
+                                                </span>
+                                                <TimeSelect
+                                                    unit="นาที"
+                                                    className={field}
+                                                    minimum={limits.minute}
+                                                    disabled={
+                                                        disabled || !fields.hour
+                                                    }
+                                                    value={fields.minute}
+                                                    onChange={(minute) =>
+                                                        change({ minute })
+                                                    }
+                                                />
+                                            </div>
+                                        </fieldset>
+                                        <InputError
+                                            role="alert"
+                                            className="sm:col-span-2"
+                                            message={error}
                                         />
-                                        <span aria-hidden="true">:</span>
-                                        <TimeSelect
-                                            unit="นาที"
-                                            className={field}
-                                            disabled={locked}
-                                            value={draw.minute}
-                                            onChange={(minute) =>
-                                                setDraw({ ...draw, minute })
-                                            }
-                                        />
-                                    </div>
-                                    <InputError
-                                        role="alert"
-                                        message={
-                                            !time ? errors.starts_at : undefined
-                                        }
-                                    />
-                                </fieldset>
-                            </fieldset>
+                                    </fieldset>
+                                );
+                            })}
                         </Section>
                         <fieldset
                             disabled={locked}
@@ -484,11 +561,20 @@ export default function ActivityForm({
                             <p className="mt-5 text-base font-semibold wrap-anywhere">
                                 {draw.name.trim() || 'ยังไม่ได้ระบุชื่อกิจกรรม'}
                             </p>
-                            <p className={'mt-1 ' + muted}>
-                                {draw.date || time
-                                    ? day + (time ? ' · ' + time + ' น.' : '')
-                                    : 'ยังไม่ได้กำหนดวันและเวลา'}
-                            </p>
+                            {schedule.map(({ key, label }) => {
+                                const { date, hour, minute } = draw[key];
+                                return (
+                                    <p key={key} className={'mt-1 ' + muted}>
+                                        {label}{' '}
+                                        {date
+                                            ? thaiDate.format(date)
+                                            : 'ยังไม่ระบุวัน'}
+                                        {hour &&
+                                            minute &&
+                                            ' · ' + hour + ':' + minute + ' น.'}
+                                    </p>
+                                );
+                            })}
                             <dl className="my-6 grid gap-4 border-y border-dashed py-5">
                                 <div className="flex justify-between">
                                     <dt className={muted}>ผู้มีสิทธิ์เข้าร่วม</dt>
@@ -520,7 +606,7 @@ export default function ActivityForm({
                             )}
                             <Button
                                 type="submit"
-                                disabled={busy || removing}
+                                disabled={busy || removing || expired}
                                 className="h-12 w-full rounded-xl bg-[#c81835] text-base font-semibold text-white hover:bg-[#aa102b]"
                             >
                                 {busy ? <Spinner /> : <Save />}

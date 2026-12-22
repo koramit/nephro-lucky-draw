@@ -54,7 +54,7 @@ class AuthenticateEmployee
 
         $user = User::updateOrCreate(['employee_id' => trim($code)], [
             'name' => trim($name),
-            'login' => $credentials['login'],
+            'login' => mb_strtolower($credentials['login']),
         ]);
         if (! $user->canAccessActivities()) {
             auth()->logout();

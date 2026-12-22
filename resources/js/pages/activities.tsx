@@ -13,6 +13,15 @@ import Snowfall from '@/components/snowfall';
 import { home, logout } from '@/routes';
 import { edit, show, store } from '@/routes/activities';
 
+const activityDateTime = new Intl.DateTimeFormat('th-TH', {
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+});
+
 type Item = {
     sqid: string;
     name: string | null;
@@ -70,14 +79,10 @@ export default function Activities({
                                 <p>
                                     {a.starts_at === null
                                         ? 'ฉบับร่าง'
-                                        : new Date(a.starts_at).toLocaleString(
-                                              'th-TH',
-                                          )}
+                                        : activityDateTime.format(a.starts_at)}
                                     {a.ends_at !== null &&
                                         ' ถึง ' +
-                                            new Date(a.ends_at).toLocaleString(
-                                                'th-TH',
-                                            )}
+                                            activityDateTime.format(a.ends_at)}
                                     {a.cancelled && ' · ยกเลิกแล้ว'}
                                 </p>
                             </div>

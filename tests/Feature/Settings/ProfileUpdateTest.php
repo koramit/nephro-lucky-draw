@@ -33,7 +33,7 @@ test('profile information can be updated', function () {
     expect($user->email_verified_at)->toBeNull();
 });
 
-test('email is stored in lowercase so the user can still log in', function () {
+test('email is stored in lowercase but cannot be used for local login', function () {
     $user = User::factory()->create();
 
     $this
@@ -53,7 +53,7 @@ test('email is stored in lowercase so the user can still log in', function () {
         'password' => 'password',
     ]);
 
-    $this->assertAuthenticatedAs($user);
+    $this->assertGuest();
 });
 
 test('email must be unique regardless of case', function () {

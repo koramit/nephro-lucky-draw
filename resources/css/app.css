@@ -9,7 +9,7 @@
 
 @theme {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Google Sans', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
@@ -139,5 +139,65 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+}
+
+.winter-background {
+    isolation: isolate;
+    background-color: #073c32;
+}
+
+.winter-background::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    --decoration-width: clamp(5rem, 14vw, 14rem);
+    background:
+        url('/snowman.svg') left 1vw bottom 1rem / var(--decoration-width) auto no-repeat,
+        url('/christmas-tree.svg') right 1vw bottom 1rem / var(--decoration-width) auto no-repeat;
+    opacity: 0.42;
+}
+
+@media (width >= 68rem) {
+    .winter-background::before {
+        --decoration-width: min(calc(50vw - 28rem), 14rem, 32vh);
+        background-position: left bottom 1rem, right bottom 1rem;
+        opacity: 0.85;
+    }
+}
+
+@keyframes snowfall {
+    from {
+        transform: translate(0, -2rem);
+    }
+
+    50% {
+        transform: translate(2rem, 50vh) rotate(100deg);
+    }
+
+    to {
+        transform: translate(-1rem, calc(100vh + 2rem)) rotate(200deg);
+    }
+}
+
+@keyframes prize-burst {
+    0% {
+        transform: translate(0, 0) rotate(0deg) rotateX(0deg);
+        animation-timing-function: ease-out;
+    }
+
+    40% {
+        transform: translate(calc(var(--travel) * 0.65), var(--peak))
+            rotate(350deg) rotateX(470deg);
+        animation-timing-function: ease-in;
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(var(--travel), 36vh) rotate(940deg)
+            rotateX(1200deg);
+        opacity: 0;
     }
 }

@@ -37,6 +37,7 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
+            'demoEnabled' => ! app()->isProduction(),
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user(),

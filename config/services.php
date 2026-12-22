@@ -14,6 +14,12 @@ return [
     |
     */
 
+    'simed' => [
+        'forgot_password_url' => env('SIMED_FORGOT_PASSWORD_URL'),
+        'authenticate_url' => env('SIMED_AUTH_URL'),
+        'token' => env('SIMED_AUTH_TOKEN'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

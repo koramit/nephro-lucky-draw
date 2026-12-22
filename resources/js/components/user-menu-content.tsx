@@ -1,4 +1,5 @@
-import { Link, router } from '@inertiajs/react';
+import ActionLink from '@/components/action-link';
+import { router } from '@inertiajs/react';
 import { LogOut, Settings } from 'lucide-react';
 import {
     DropdownMenuGroup,
@@ -34,29 +35,29 @@ export function UserMenuContent({ user }: Props) {
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
                 <DropdownMenuItem asChild>
-                    <Link
-                        className="block w-full cursor-pointer"
+                    <ActionLink
+                        className="w-full cursor-pointer"
+                        icon={Settings}
                         href={edit()}
                         prefetch
                         onClick={cleanup}
                     >
-                        <Settings className="mr-2" />
                         Settings
-                    </Link>
+                    </ActionLink>
                 </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
-                <Link
-                    className="block w-full cursor-pointer"
+                <ActionLink
+                    className="w-full cursor-pointer"
+                    icon={LogOut}
                     href={logout()}
                     as="button"
                     onClick={handleLogout}
                     data-test="logout-button"
                 >
-                    <LogOut className="mr-2" />
                     Log out
-                </Link>
+                </ActionLink>
             </DropdownMenuItem>
         </>
     );

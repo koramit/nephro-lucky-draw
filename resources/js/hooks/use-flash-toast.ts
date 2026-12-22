@@ -1,3 +1,4 @@
+import { playToastSound } from '@/lib/toast-sound';
 import { router } from '@inertiajs/react';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
@@ -14,6 +15,7 @@ export function useFlashToast(): void {
             }
 
             toast[data.type](data.message);
+            if (data.sound) playToastSound();
         });
     }, []);
 }

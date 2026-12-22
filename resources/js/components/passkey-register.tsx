@@ -1,3 +1,5 @@
+import { KeyRound, Plus, X } from 'lucide-react';
+import { Spinner } from '@/components/ui/spinner';
 import { usePasskeyRegister } from '@laravel/passkeys/react';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
@@ -44,10 +46,6 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        if (!name.trim()) {
-            return;
-        }
-
         await register(name);
     };
 
@@ -67,13 +65,14 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
     if (!showForm) {
         return (
             <Button variant="outline" onClick={() => setShowForm(true)}>
-                Add passkey
+                <Plus /> Add passkey
             </Button>
         );
     }
 
     return (
         <form
+            noValidate
             onSubmit={handleSubmit}
             className="space-y-4 rounded-lg border border-border bg-muted/50 p-4"
         >
@@ -96,11 +95,12 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
             {error && <InputError message={error} />}
 
             <div className="flex gap-2">
-                <Button type="submit" disabled={isLoading || !name.trim()}>
+                <Button type="submit" disabled={isLoading}>
+                    {isLoading ? <Spinner /> : <KeyRound />}{' '}
                     {isLoading ? 'Registering...' : 'Register passkey'}
                 </Button>
                 <Button type="button" variant="ghost" onClick={handleCancel}>
-                    Cancel
+                    <X /> Cancel
                 </Button>
             </div>
         </form>

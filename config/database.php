@@ -41,7 +41,8 @@ return [
             'busy_timeout' => null,
             'journal_mode' => null,
             'synchronous' => null,
-            'transaction_mode' => 'DEFERRED',
+            // SQLite ignores FOR UPDATE. Reserve the writer before reading remaining prizes.
+            'transaction_mode' => 'IMMEDIATE',
         ],
 
         'mysql' => [

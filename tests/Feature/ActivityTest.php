@@ -11,10 +11,10 @@ beforeEach(function () {
     config(['activities.admins' => ['001', '002']]);
     $this->owner = User::factory()->create(['employee_id' => '001']);
     $this->member = User::factory()->create(['employee_id' => '003', 'login' => 'member.test']);
-    $this->settings = ['name' => 'New Year', 'starts_at' => 1000, 'codes' => ['003', '004'], 'miss' => 'Try again',
+    $this->settings = ['name' => 'New Year', 'starts_at' => now()->addHour()->getTimestampMs(), 'ends_at' => now()->addDay()->getTimestampMs(), 'codes' => ['003', '004'], 'miss' => 'Try again',
         'prizes' => [['id' => 0, 'name' => 'Gift', 'quantity' => '1']]];
     $this->actingAs($this->owner);
-    $this->activity = new Activity($this->settings);
+    $this->activity = new Activity(['starts_at' => now()->subHour()->getTimestampMs()] + $this->settings);
     $this->activity->creator_id = $this->owner->id;
     $this->activity->save();
 });
@@ -31,7 +31,7 @@ test('creating an activity opens a private draft and saving validates the same r
     $this->actingAs($this->member)->get(route('activities.show', $draft))->assertForbidden();
 
     $this->actingAs($this->owner)->patch(route('activities.update', $draft))
-        ->assertSessionHasErrors(['name', 'starts_at', 'codes', 'prizes', 'miss']);
+        ->assertSessionHasErrors(['name', 'starts_at', 'ends_at', 'codes', 'prizes', 'miss']);
     $this->patch(route('activities.update', $draft), $this->settings)->assertRedirect(route('activities.show', $draft));
     expect($draft->refresh()->name)->toBe('New Year');
     $this->assertDatabaseCount('activities', 2);
@@ -82,7 +82,7 @@ test('recorded draws restrict edits and cancellation preserves results and stops
         ->where('activity.results.0.label', $activity->draws()->sole()->label)
         ->where('activity.opened', [1])->where('activity.codes', ['004']));
     $this->post($draw, ['card' => 1])->assertSessionHasErrors('card');
-    $this->actingAs($this->owner)->patch(route('activities.update', $activity), $this->settings)->assertSessionHasErrors(['codes', 'starts_at', 'prizes']);
+    $this->actingAs($this->owner)->patch(route('activities.update', $activity), $this->settings)->assertSessionHasErrors(['codes', 'starts_at', 'ends_at', 'prizes']);
     $this->patch(route('activities.update', $activity), ['name' => 'Updated', 'miss' => 'Miss'])->assertRedirect();
     $this->delete(route('activities.destroy', $activity))->assertRedirect();
     expect($activity->refresh()->cancelled)->toBeTrue();
@@ -150,6 +150,43 @@ test('login admits an invitee and a former creator but rejects an unrelated empl
         $this->assertGuest();
     }
 })->with([['001', true], ['004', true], ['1', false]]);
+
+test('the start must be in the future', function (int $offset) {
+    $this->freezeTime();
+    $start = now()->getTimestampMs() + $offset;
+    $this->patch(route('activities.update', $this->activity), ['starts_at' => $start] + $this->settings)
+        ->assertSessionHasErrors(['starts_at' => 'วันและเวลาเริ่มกิจกรรมต้องอยู่ในอนาคต']);
+})->with([-1, 0]);
+
+test('the end must follow the start', function (int $offset) {
+    $end = $this->settings['starts_at'] + $offset;
+    $this->patch(route('activities.update', $this->activity), ['ends_at' => $end] + $this->settings)
+        ->assertSessionHasErrors(['ends_at' => 'วันและเวลาสิ้นสุดกิจกรรมต้องอยู่หลังวันและเวลาเริ่มกิจกรรม']);
+})->with([-1, 0]);
+
+test('members can view the activity throughout but draw only within its scheduled hours', function (int $offset, bool $allowed) {
+    $start = now()->addHour()->startOfHour();
+    $end = $start->copy()->addHour();
+    $this->patch(route('activities.update', $this->activity), [
+        'starts_at' => $start->getTimestampMs(),
+        'ends_at' => $end->getTimestampMs(),
+    ] + $this->settings)->assertSessionHasNoErrors();
+
+    $this->travelTo($start->copy()->addSeconds($offset));
+    $this->actingAs($this->member)->get(route('home'))->assertInertia(fn (Assert $page) => $page
+        ->where('activities.0.ends_at', $end->getTimestampMs()));
+    $this->get(route('activities.show', $this->activity))->assertInertia(fn (Assert $page) => $page
+        ->where('activity.endsAt', $end->getTimestampMs()));
+
+    $response = $this->post(route('activities.draw', $this->activity), ['card' => 1]);
+    if ($allowed) {
+        $response->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('activity_draws', 1);
+    } else {
+        $response->assertSessionHasErrors('card');
+        $this->assertDatabaseCount('activity_draws', 0);
+    }
+})->with([[-1, false], [0, true], [3599, true], [3600, false], [3601, false]]);
 
 test('time and prize capacity are enforced on the server', function () {
     $this->patch(route('activities.update', $this->activity), ['codes' => ['1'], 'prizes' => [['id' => 0, 'name' => 'Gift', 'quantity' => 2]]] + $this->settings)->assertSessionHasErrors('prizes');

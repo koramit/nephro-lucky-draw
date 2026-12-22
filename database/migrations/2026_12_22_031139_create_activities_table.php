@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('creator_id')->constrained('users')->restrictOnDelete();
             $table->string('name')->nullable();
             $table->unsignedBigInteger('starts_at')->nullable();
+            $table->unsignedBigInteger('ends_at')->nullable();
             $table->json('codes');
             $table->json('prizes');
             $table->string('miss')->nullable();

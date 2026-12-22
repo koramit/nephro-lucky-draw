@@ -20,6 +20,7 @@ test('simultaneous draws record each employee and card once and award exactly th
         $activity = new Activity([
             'name' => 'Draw',
             'starts_at' => 1000,
+            'ends_at' => now()->addDay()->getTimestampMs(),
             'codes' => ['001', '002', '003', '004'],
             'prizes' => [
                 ['id' => 0, 'name' => 'First', 'quantity' => '1'],

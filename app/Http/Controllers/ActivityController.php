@@ -32,17 +32,18 @@ class ActivityController extends Controller
         return to_route('activities.edit', $activity);
     }
 
-    /** @return array{name: string, miss: string, starts_at?: int, codes?: list<string>, prizes?: list<array{id: int, name: string, quantity: int|string}>} */
+    /** @return array{name: string, miss: string, starts_at?: int, ends_at?: int, codes?: list<string>, prizes?: list<array{id: int, name: string, quantity: int|string}>} */
     private function settings(Request $request, bool $locked): array
     {
         $rules = ['name' => 'required|string|max:255', 'miss' => 'required|string|max:255'];
         if ($locked) {
-            $data = $request->validate($rules + ['codes' => 'missing', 'prizes' => 'missing', 'starts_at' => 'missing']);
+            $data = $request->validate($rules + ['codes' => 'missing', 'prizes' => 'missing', 'starts_at' => 'missing', 'ends_at' => 'missing']);
 
             return ['name' => $data['name'], 'miss' => $data['miss']];
         }
         $data = $request->validate($rules + [
-            'starts_at' => 'required|integer|min:0|max:253402300799999',
+            'starts_at' => 'required|integer|max:253402300799999|min:'.(now()->getTimestampMs() + 1),
+            'ends_at' => 'required|integer|min:0|max:253402300799999|gt:starts_at',
             'codes' => 'required|array|list|min:1', 'codes.*' => 'required|string|max:255|distinct:strict',
             'prizes' => 'required|array|list|min:1', 'prizes.*' => 'required|array:name,quantity,id',
             'prizes.*.id' => 'required|integer|min:0|max:2147483647|distinct',
@@ -56,6 +57,7 @@ class ActivityController extends Controller
             'name' => $data['name'],
             'miss' => $data['miss'],
             'starts_at' => (int) $data['starts_at'],
+            'ends_at' => (int) $data['ends_at'],
             'codes' => array_values($data['codes']),
             'prizes' => array_map(fn (array $prize): array => [
                 'id' => (int) $prize['id'],
@@ -76,7 +78,7 @@ class ActivityController extends Controller
             ->get(['code', 'users.login', 'card', 'drawnAt', 'label', 'prizeId']);
 
         return Inertia::render('activity', ['activity' => [
-            'sqid' => $activity->sqid, 'name' => $activity->name, 'startsAt' => $activity->starts_at,
+            'sqid' => $activity->sqid, 'name' => $activity->name, 'startsAt' => $activity->starts_at, 'endsAt' => $activity->ends_at,
             'codes' => in_array($user->employee_id, $activity->codes, true) ? [$user->employee_id] : [],
             'total' => count($activity->codes), 'prizes' => $activity->prizes, 'miss' => $activity->miss,
             'results' => $draws,
@@ -141,7 +143,8 @@ class ActivityController extends Controller
             $total = count($current->codes);
             $card = (int) $request->validate(['card' => ['required', 'integer', 'between:1,'.$total]])['card'];
             $draws = $current->draws()->get();
-            if ($current->cancelled || now()->getTimestampMs() < $current->starts_at || $draws->contains(fn (\stdClass $draw): bool => $draw->code === $code)) {
+            $drawnAt = now()->getTimestampMs();
+            if ($current->cancelled || $drawnAt < $current->starts_at || $drawnAt >= $current->ends_at || $draws->contains(fn (\stdClass $draw): bool => $draw->code === $code)) {
                 throw ValidationException::withMessages(['card' => 'ไม่สามารถเปิดฉลากใบนี้ได้ กรุณาตรวจสอบสถานะกิจกรรม']);
             }
             if ($draws->contains('card', $card)) {
@@ -161,7 +164,7 @@ class ActivityController extends Controller
                     break;
                 }
             }
-            $current->draws()->insert(compact('code', 'card', 'label', 'prizeId') + ['activity_id' => $current->id, 'drawnAt' => now()->getTimestampMs()]);
+            $current->draws()->insert(compact('code', 'card', 'label', 'prizeId') + ['activity_id' => $current->id, 'drawnAt' => $drawnAt]);
         }, 5);
 
         return to_route('activities.show', $activity);

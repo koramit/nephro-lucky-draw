@@ -33,6 +33,7 @@ test('counts only named tickets with positive whole quantities', () => {
 function activity() {
     return {
         startsAt: 10,
+        endsAt: 1000,
         codes: ['001', '002', '003', '004'],
         prizes: [
             { id: 0, name: 'A', quantity: '2' },
@@ -88,6 +89,7 @@ test('blocks invalid attempts before sampling', () => {
             null,
         );
     reject('002', 1, 9);
+    reject('002', 1, 1000);
     reject('999', 1);
     reject('001', 1);
     reject('002', 2);

@@ -18,7 +18,7 @@ use Sqids\Sqids;
 #[RouteKey('sqid')]
 class Activity extends Model
 {
-    protected $fillable = ['name', 'codes', 'prizes', 'miss', 'starts_at'];
+    protected $fillable = ['name', 'codes', 'prizes', 'miss', 'starts_at', 'ends_at'];
 
     protected $appends = ['sqid'];
 
@@ -49,7 +49,7 @@ class Activity extends Model
 
     protected function casts(): array
     {
-        return ['codes' => 'array', 'prizes' => 'array', 'starts_at' => 'integer', 'cancelled' => 'boolean', 'creator_id' => 'integer'];
+        return ['codes' => 'array', 'prizes' => 'array', 'starts_at' => 'integer', 'ends_at' => 'integer', 'cancelled' => 'boolean', 'creator_id' => 'integer'];
     }
 
     /** @return Builder<static> */

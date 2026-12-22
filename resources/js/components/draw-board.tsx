@@ -27,6 +27,7 @@ import {
 import { Input } from '@/components/ui/input';
 import {
     drawError,
+    drawTimeError,
     openCard,
     participantCode,
     ticketCount,
@@ -71,28 +72,30 @@ export default function DrawBoard({
     );
     const [revealed, setRevealed] = useState<DrawResult | null>(null);
     const [now, setNow] = useState(Date.now);
-    const { codes, results, startsAt } = activity;
-    const waiting = now < startsAt;
+    const { codes, results, startsAt, endsAt } = activity;
+    const timingError = drawTimeError(activity, now);
     useEffect(() => {
-        if (!waiting) {
-            return;
-        }
-        const timer = window.setInterval(() => setNow(Date.now()), 1000);
-        return () => window.clearInterval(timer);
-    }, [waiting]);
+        const next = now < startsAt ? startsAt : endsAt;
+        if (next === null || now >= next) return;
+
+        const timer = window.setTimeout(
+            () => setNow(Date.now()),
+            Math.min(next - Date.now(), 2_147_483_647),
+        );
+        return () => window.clearTimeout(timer);
+    }, [now, startsAt, endsAt]);
 
     const code = participantCode(activity, employeeId);
     const total = live?.total ?? codes.length;
     const error = live?.cancelled
         ? 'ยกเลิกกิจกรรมแล้ว'
         : live
-          ? waiting
-              ? 'ยังไม่ถึงเวลาเริ่มกิจกรรม'
-              : !codes.includes(code)
+          ? (timingError ??
+            (!codes.includes(code)
                 ? 'ไม่มีสิทธิ์จับฉลาก'
                 : results.some((r) => r.code === code)
                   ? 'คุณจับฉลากแล้ว'
-                  : null
+                  : null))
           : drawError(activity, code, now);
     const cards = new Map(results.map((result) => [result.card, result]));
     const left = total - (live?.opened.length ?? results.length);
@@ -161,7 +164,19 @@ export default function DrawBoard({
                         dateStyle: 'medium',
                         timeStyle: 'short',
                     })}{' '}
-                    น. ·{' '}
+                    น.
+                    {endsAt !== null && (
+                        <>
+                            {' '}
+                            สิ้นสุด{' '}
+                            {new Date(endsAt).toLocaleString('th-TH', {
+                                dateStyle: 'medium',
+                                timeStyle: 'short',
+                            })}{' '}
+                            น.
+                        </>
+                    )}{' '}
+                    ·{' '}
                     {activity.demo
                         ? 'กิจกรรมตัวอย่าง · รีเฟรชเพื่อเริ่มใหม่'
                         : live?.cancelled
@@ -172,14 +187,12 @@ export default function DrawBoard({
             <section className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-[#fffdf8] p-5 text-emerald-950 shadow-lg dark:bg-[#092f28] dark:text-emerald-50">
                 {!left ? (
                     <h2 className="text-lg font-bold">จับฉลากครบทุกคนแล้ว</h2>
-                ) : waiting ? (
+                ) : timingError ? (
                     <p>{error}</p>
                 ) : (
                     <div className="w-full sm:max-w-sm">
                         <label className="font-semibold" htmlFor="participant">
-                            {activity.demo
-                                ? 'รหัสพนักงานตัวอย่าง'
-                                : 'ชื่อผู้จับฉลาก'}
+                            {activity.demo ? 'รหัสพนักงานตัวอย่าง' : 'ชื่อผู้จับฉลาก'}
                         </label>
                         <Input
                             id="participant"
